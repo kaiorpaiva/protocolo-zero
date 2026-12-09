@@ -7,24 +7,65 @@
 <link rel="stylesheet" href="css/estilo.css">
 </head>
 <body>
-<div id="quadro">
+
+<!-- MENU PRINCIPAL -->
+<main id="menu-inicial">
+  <div class="menu-status">
+    <span>● SYSTEM ONLINE</span>
+    <span>BUILD 01.0</span>
+  </div>
+
+  <section class="menu-conteudo">
+    <div class="menu-identidade">
+      <span class="menu-linha">SISTEMA DE INFILTRAÇÃO DIGITAL</span>
+      <h1>PROTOCOLO <strong>ZERO</strong></h1>
+      <p>OPERAÇÃO DE INFILTRAÇÃO DIGITAL</p>
+    </div>
+
+    <nav class="menu-botoes">
+      <button type="button" id="btn-jogar">▶ JOGAR</button>
+      <button type="button" id="btn-como-jogar">COMO JOGAR</button>
+      <button type="button" id="btn-creditos">CRÉDITOS</button>
+    </nav>
+  </section>
+
+  <footer class="menu-rodape">
+    <span>MAYA // AGENTE DE CAMPO</span>
+    <span>PRESS START</span>
+  </footer>
+</main>
+
+<!-- DIÁLOGO DO MENU -->
+<dialog id="dialogo-menu">
+  <h2 id="menu-dialogo-titulo"></h2>
+  <p id="menu-dialogo-texto"></p>
+  <button type="button" id="menu-dialogo-fechar">VOLTAR</button>
+</dialog>
+
+<!-- JOGO -->
+<div id="quadro" hidden>
   <header>
     <b>PROTOCOLO ZERO</b><span id="setor"></span><span id="objetivo"></span>
+    <button type="button" id="btn-voltar-menu">MENU PRINCIPAL</button>
     <button type="button" id="btn-manual">Manual de Campo (M)</button>
     <span>Upload <progress id="upload" max="100" value="10"></progress> <span id="pct"></span></span>
   </header>
+
   <canvas id="tela" width="960" height="520"></canvas>
   <div id="fala" aria-live="polite"></div>
   <p class="ajuda">Andar: WASD ou setas · Interagir: E · Manual: M · Fechar: Esc</p>
 </div>
 
+<!-- DIÁLOGOS DO JOGO -->
 <dialog id="painel">
   <h2 id="titulo"></h2>
   <p id="texto"></p>
   <div id="ferramenta"></div>
   <div id="form">
     <input id="resposta" autocomplete="off" aria-label="Resposta">
-    <button type="button" id="enviar">Enviar</button> <button type="button" id="dica">Dica</button> <button type="button" id="fechar">Fechar</button>
+    <button type="button" id="enviar">Enviar</button>
+    <button type="button" id="dica">Dica</button>
+    <button type="button" id="fechar">Fechar</button>
   </div>
   <p id="retorno" aria-live="polite"></p>
 </dialog>
@@ -32,8 +73,10 @@
 <dialog id="manual">
   <h2>Manual de Campo</h2>
   <p id="m-regra"></p>
-  <h3>Pistas coletadas</h3><ul id="m-notas"></ul>
-  <h3>Chaves descobertas</h3><ul id="m-chaves"></ul>
+  <h3>Pistas coletadas</h3>
+  <ul id="m-notas"></ul>
+  <h3>Chaves descobertas</h3>
+  <ul id="m-chaves"></ul>
   <button type="button" id="m-fechar">Fechar</button>
 </dialog>
 
@@ -50,5 +93,7 @@
 <script src="js/arte.js"></script>
 <script src="js/ferramentas.js"></script>
 <script src="js/jogo.js"></script>
+<script src="js/menu.js"></script>
+
 </body>
 </html>
