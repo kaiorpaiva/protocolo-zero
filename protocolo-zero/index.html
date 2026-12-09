@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Protocolo Zero</title>
+<link rel="stylesheet" href="css/estilo.css">
+</head>
+<body>
+<div id="quadro">
+  <header>
+    <b>PROTOCOLO ZERO</b><span id="setor"></span><span id="objetivo"></span>
+    <button type="button" id="btn-manual">Manual de Campo (M)</button>
+    <span>Upload <progress id="upload" max="100" value="10"></progress> <span id="pct"></span></span>
+  </header>
+  <canvas id="tela" width="960" height="520"></canvas>
+  <div id="fala" aria-live="polite"></div>
+  <p class="ajuda">Andar: WASD ou setas · Interagir: E · Manual: M · Fechar: Esc</p>
+</div>
+
+<dialog id="painel">
+  <h2 id="titulo"></h2>
+  <p id="texto"></p>
+  <div id="ferramenta"></div>
+  <div id="form">
+    <input id="resposta" autocomplete="off" aria-label="Resposta">
+    <button type="button" id="enviar">Enviar</button> <button type="button" id="dica">Dica</button> <button type="button" id="fechar">Fechar</button>
+  </div>
+  <p id="retorno" aria-live="polite"></p>
+</dialog>
+
+<dialog id="manual">
+  <h2>Manual de Campo</h2>
+  <p id="m-regra"></p>
+  <h3>Pistas coletadas</h3><ul id="m-notas"></ul>
+  <h3>Chaves descobertas</h3><ul id="m-chaves"></ul>
+  <button type="button" id="m-fechar">Fechar</button>
+</dialog>
+
+<dialog id="transicao">
+  <h2 id="t-titulo"></h2>
+  <p class="estrelas" id="t-estrelas"></p>
+  <p id="t-texto"></p>
+  <ul id="t-aprendeu"></ul>
+  <button type="button" id="t-botao"></button>
+</dialog>
+
+<script src="js/cifras.js"></script>
+<script src="js/fases.js"></script>
+<script src="js/arte.js"></script>
+<script src="js/ferramentas.js"></script>
+<script src="js/jogo.js"></script>
+</body>
+</html>
