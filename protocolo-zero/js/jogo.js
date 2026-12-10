@@ -196,5 +196,8 @@ function quadro(ms) {
   if (o && !o.feito) { ret(c, maya.x - 24, maya.y - 56, 48, 20, '#fff', 6); c.fillStyle = '#111'; c.font = 'bold 13px monospace'; c.fillText('E ▸', maya.x - 12, maya.y - 41); }
   requestAnimationFrame(quadro);
 }
-carregarSetor(0);
-requestAnimationFrame(quadro);
+function iniciarJogo() {
+  carregarSetor(0);
+  antes = 0;
+  requestAnimationFrame(quadro);
+}
