@@ -47,3 +47,14 @@ test('Desafio final: ordem certa desfaz, ordem errada não', () => {
 });
 
 test('Vigenère com chave vazia não quebra', () => assert.strictEqual(c.vigenere('ABC', ''), 'ABC'));
+
+test('Exemplos das lições estão corretos', () => {
+  assert.strictEqual(c.cesar('CASA', 3), 'FDVD');
+  assert.strictEqual(c.trilhosCifrar('CASAMENTO', 2), 'CSMNOAAET');
+  assert.strictEqual(c.vigenere('CASA', 'ABC'), 'CBUA');
+});
+
+SETORES.forEach((s, n) => test(`Setor ${n + 1}: lição e guias presentes`, () => {
+  assert.ok(s.licao.titulo && s.licao.texto.length >= 3);
+  ['porta', 'drone'].forEach((m) => assert.strictEqual(s.guia[m].length, 3));
+}));

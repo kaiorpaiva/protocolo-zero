@@ -72,17 +72,18 @@ function ferramentaTrilhos(el, est, ctx) {
 }
 
 function ferramentaVigenere(el, est, ctx) {
+  const porta = ctx.modo === 'porta';
+  const letras = porta ? semEspaco(ctx.cifrada) : semEspaco(ctx.comando);
+  est.passo = -1; est.linha = null; est.coluna = null;
   el.innerHTML = `<p>Chave: <input class="chaveV" maxlength="12" autocomplete="off" aria-label="Chave" value="${est.chaveV}"></p>
     <div class="pares mono"></div><p class="mono previa"></p>
+    <p class="passos">Passo a passo: <button type="button" data-p="-1" aria-label="Letra anterior">◀</button>
+      letra <b class="v-passo"></b> <button type="button" data-p="1" aria-label="Próxima letra">▶</button></p>
+    <div class="explica"></div>
     <div class="grade-caixa"></div><p class="nota info-grade"></p>`;
-  const texto = ctx.modo === 'porta' ? limpar(ctx.cifrada) : semEspaco(ctx.comando);
-  const rotulo = ctx.modo === 'porta' ? 'cifrado' : 'texto  ';
+  const texto = porta ? limpar(ctx.cifrada) : semEspaco(ctx.comando);
+  const rotulo = porta ? 'cifrado' : 'texto  ';
   const caixa = el.querySelector('.grade-caixa');
-  const atualizar = () => {
-    const k = semEspaco(est.chaveV);
-    el.querySelector('.pares').textContent = `${rotulo}: ${texto}\nchave  : ${alinharChave(texto, k)}`;
-    el.querySelector('.previa').textContent = ctx.modo === 'porta' && k ? vigenere(ctx.cifrada, k, true) : '';
-  };
   const grade = () => {
     const L = est.linha, C = est.coluna;
     let h = '<table class="grade"><tr><th></th>' + [...ALFA].map((l) => `<th data-c="${l}" class="${l === C ? 'sel' : ''}">${l}</th>`).join('') + '</tr>';
@@ -95,30 +96,65 @@ function ferramentaVigenere(el, est, ctx) {
     caixa.innerHTML = h + '</table>';
     el.querySelector('.info-grade').textContent = L && C
       ? `linha ${L} + coluna ${C} → ${ALFA[(ALFA.indexOf(L) + ALFA.indexOf(C)) % 26]}`
-      : 'Clique numa linha (letra da chave) e numa coluna (letra do texto). Para decifrar, ache a cifrada na linha da chave e leia a coluna.';
+      : 'Dá para clicar na grade: linha = letra da chave, coluna = letra do texto, cruzamento = letra cifrada.';
+  };
+  const explicar = () => {
+    const k = semEspaco(est.chaveV), box = el.querySelector('.explica');
+    el.querySelector('.v-passo').textContent = `${Math.max(est.passo + 1, 0)}/${letras.length}`;
+    if (est.passo < 0) { box.textContent = 'Clique em ▶ para ver, letra por letra, como a grade funciona.'; return grade(); }
+    if (!k) { box.textContent = 'Digite a chave primeiro.'; return grade(); }
+    const i = est.passo, K = k[i % k.length], ki = ALFA.indexOf(K), X = letras[i], xi = ALFA.indexOf(X);
+    if (porta) {
+      const pi = (xi - ki + 26) % 26;
+      est.linha = K; est.coluna = ALFA[pi];
+      box.innerHTML = `Letra ${i + 1}: a chave é <b>${K}</b>. Na linha ${K}, ache <b>${X}</b>. No topo dessa coluna está <b>${ALFA[pi]}</b>.<br>`
+        + `<span class="nota">${X}=${xi} e ${K}=${ki}: ${xi} − ${ki} = ${xi - ki}${xi - ki < 0 ? ` (volta ao fim do alfabeto: ${pi})` : ''} → ${ALFA[pi]}</span>`;
+    } else {
+      const ci = (xi + ki) % 26;
+      est.linha = K; est.coluna = X;
+      box.innerHTML = `Letra ${i + 1}: texto <b>${X}</b>, chave <b>${K}</b>. Linha ${K} + coluna ${X} cruzam em <b>${ALFA[ci]}</b>.<br>`
+        + `<span class="nota">${X}=${xi} e ${K}=${ki}: ${xi} + ${ki} = ${xi + ki}${xi + ki >= 26 ? ` (volta ao início do alfabeto: ${ci})` : ''} → ${ALFA[ci]}</span>`;
+    }
+    grade();
+  };
+  const atualizar = () => {
+    const k = semEspaco(est.chaveV);
+    el.querySelector('.pares').textContent = `${rotulo}: ${texto}\nchave  : ${alinharChave(texto, k)}`;
+    el.querySelector('.previa').textContent = porta && k ? vigenere(ctx.cifrada, k, true) : '';
+    explicar();
   };
   caixa.onclick = (e) => {
     const t = e.target.closest('[data-l],[data-c]');
     if (!t) return;
     if (t.dataset.l) est.linha = t.dataset.l;
     if (t.dataset.c) est.coluna = t.dataset.c;
-    grade();
+    est.passo = -1; grade();
   };
+  el.querySelectorAll('[data-p]').forEach((b) => {
+    b.onclick = () => { est.passo = Math.max(0, Math.min(letras.length - 1, est.passo + Number(b.dataset.p))); explicar(); };
+  });
   el.querySelector('.chaveV').oninput = (e) => { est.chaveV = e.target.value; atualizar(); };
-  atualizar(); grade();
+  atualizar();
 }
 
 function ferramentaFinal(el, est, ctx) {
-  el.innerHTML = `<p>Desfazer primeiro: <button type="button" data-o="trilhos">Trilhos</button> <button type="button" data-o="vigenere">Vigenère</button></p>
+  el.innerHTML = `<p class="fluxo"><span class="caixa">Texto original</span> ➜ <span class="caixa">1º Vigenère</span> ➜ <span class="caixa">2º Trilhos</span> ➜ <span class="caixa">Mensagem enviada</span></p>
+    <p class="nota">Suas anotações: <b>${(ctx.chaves || []).join(' · ') || 'nenhuma'}</b></p>
+    <p>Desfazer primeiro: <button type="button" data-o="trilhos">Trilhos</button> <button type="button" data-o="vigenere">Vigenère</button></p>
     <p>Trilhos: <button type="button" data-d="-1" aria-label="Menos trilhos">−</button> <b class="v-n"></b> <button type="button" data-d="1" aria-label="Mais trilhos">+</button>
     &nbsp; Chave: <input class="chaveV" maxlength="12" autocomplete="off" aria-label="Chave" value="${est.chaveV}"></p>
-    <p class="nota">Passo 1</p><p class="mono p1"></p><p class="nota">Passo 2</p><p class="mono p2"></p>`;
+    <p class="nota l1"></p><p class="mono p1"></p><p class="nota l2"></p><p class="mono p2"></p><p class="nota erro-ordem"></p>`;
+  const nome = (o) => (o === 'trilhos' ? 'desfazendo os trilhos' : 'desfazendo o Vigenère');
   const desenhar = () => {
     const k = semEspaco(est.chaveV), n = est.trilhos;
     const desT = (t) => trilhosDecifrar(t, n), desV = (t) => (k ? vigenere(t, k, true) : t);
     const [f1, f2] = est.ordem === 'trilhos' ? [desT, desV] : [desV, desT];
     const a = f1(ctx.cifrada);
     el.querySelector('.p1').textContent = a; el.querySelector('.p2').textContent = f2(a);
+    el.querySelector('.l1').textContent = `Passo 1: ${nome(est.ordem)}`;
+    el.querySelector('.l2').textContent = `Passo 2: ${nome(est.ordem === 'trilhos' ? 'vigenere' : 'trilhos')}`;
+    el.querySelector('.erro-ordem').textContent = est.ordem === 'vigenere'
+      ? 'Texto sem sentido? Eles aplicaram os trilhos por último, então os trilhos têm de ser desfeitos primeiro.' : '';
     el.querySelector('.v-n').textContent = n;
     el.querySelectorAll('[data-o]').forEach((b) => b.classList.toggle('ativo', b.dataset.o === est.ordem));
   };
