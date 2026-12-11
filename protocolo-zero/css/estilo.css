@@ -189,12 +189,13 @@ ul { text-align: left; }
     letter-spacing: 1px;
   }
 
-  #menu-inicial[hidden] {
-  display: none !important;
 }
-
-#quadro[hidden] {
-  display: none !important;
-}
-
-}
+/* Lições e guias */
+#menu-inicial[hidden], #quadro[hidden] { display: none !important; }
+#guia { text-align: left; background: #0d141b; border-left: 4px solid #5ee08a; border-radius: 8px; padding: 8px 8px 8px 30px; font-size: 14px; }
+#l-texto { text-align: left; }
+#l-texto p { margin: 10px 0; line-height: 1.45; }
+.passos { margin: 10px 0 6px; }
+.explica { background: #0d141b; border-radius: 8px; padding: 8px; font-size: 14px; min-height: 3.2em; text-align: left; }
+.fluxo .caixa { display: inline-block; padding: 4px 8px; margin: 2px; background: #1d2c39; border: 1px solid #456; border-radius: 6px; font-size: 13px; }
+.erro-ordem { color: #ffbf47; }

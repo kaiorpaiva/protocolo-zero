@@ -1,4 +1,3 @@
-
 const menuInicial = document.getElementById('menu-inicial');
 const quadroJogo = document.getElementById('quadro');
 
@@ -8,48 +7,50 @@ const texto = document.getElementById('menu-dialogo-texto');
 const trilhaMenu = document.getElementById('trilha-menu');
 const trilhaJogo = document.getElementById('trilha-jogo');
 const botaoMusica = document.getElementById('btn-musica');
+
+// ---------- Música ----------
+// Caminho principal: Web Audio (loop sem falha entre repetições). Funciona quando o jogo
+// roda em um servidor (GitHub Pages, Live Server). Aberto direto do arquivo (file://) o
+// navegador bloqueia a leitura do .wav; nesse caso cai no plano B, a tag <audio> comum.
 let emGameplay = false;
 let musicaLigada = true;
+let modoBuffer = true;
 const AudioContexto = window.AudioContext || window.webkitAudioContext;
 const contextoAudio = AudioContexto ? new AudioContexto() : null;
+if (!contextoAudio) modoBuffer = false;
 const buffers = {};
 const fontes = {};
 const carregamentos = {};
+const faixas = { menu: trilhaMenu, jogo: trilhaJogo };
 
-for (const trilha of [trilhaMenu, trilhaJogo]) {
-  trilha.volume = 0.35;
-  trilha.loop = false;
-}
+for (const trilha of [trilhaMenu, trilhaJogo]) trilha.volume = 0.35;
 
-function carregarBuffer(nome, trilha) {
-  if (!contextoAudio) return Promise.resolve();
-  carregamentos[nome] ||= fetch(trilha.src)
+function carregarBuffer(nome) {
+  carregamentos[nome] ||= fetch(faixas[nome].src)
     .then((resposta) => resposta.arrayBuffer())
     .then((dados) => contextoAudio.decodeAudioData(dados))
     .then((buffer) => { buffers[nome] = buffer; });
   return carregamentos[nome];
 }
-
-carregarBuffer('menu', trilhaMenu);
-carregarBuffer('jogo', trilhaJogo);
+if (modoBuffer) for (const nome of ['menu', 'jogo']) carregarBuffer(nome).catch(() => {});
 
 function pararSom(nome) {
-  if (!fontes[nome]) return;
-  fontes[nome].stop();
-  fontes[nome].disconnect();
-  fontes[nome] = null;
+  if (fontes[nome]) { fontes[nome].stop(); fontes[nome].disconnect(); fontes[nome] = null; }
+  faixas[nome].pause();
+}
+
+function tocarElemento(nome) {
+  const trilha = faixas[nome];
+  trilha.loop = true;
+  if (trilha.paused) trilha.play().catch(() => {}); // sem gesto do usuário o navegador recusa; tentamos de novo no 1º clique
 }
 
 function tocarSom(nome) {
-  const trilha = nome === 'menu' ? trilhaMenu : trilhaJogo;
-  if (!contextoAudio) {
-    trilha.currentTime = 0;
-    trilha.play().catch(() => {});
-    return;
-  }
-  carregarBuffer(nome, trilha).then(() => {
-    if (!musicaLigada || (nome === 'jogo') !== emGameplay) return;
-    pararSom(nome === 'menu' ? 'jogo' : 'menu');
+  if (!musicaLigada) return;
+  pararSom(nome === 'menu' ? 'jogo' : 'menu');
+  if (!modoBuffer) return tocarElemento(nome);
+  carregarBuffer(nome).then(() => {
+    if (!musicaLigada || (nome === 'jogo') !== emGameplay || fontes[nome]) return;
     const fonte = contextoAudio.createBufferSource();
     fonte.buffer = buffers[nome];
     fonte.loop = true;
@@ -57,7 +58,7 @@ function tocarSom(nome) {
     fontes[nome] = fonte;
     fonte.start();
     contextoAudio.resume();
-  }).catch(() => {});
+  }).catch(() => { modoBuffer = false; tocarSom(nome); }); // não conseguiu ler o arquivo: plano B
 }
 
 function atualizarBotaoMusica() {
@@ -67,26 +68,35 @@ function atualizarBotaoMusica() {
 
 botaoMusica.addEventListener('click', () => {
   musicaLigada = !musicaLigada;
-  if (contextoAudio) {
-    if (musicaLigada) tocarSom(emGameplay ? 'jogo' : 'menu');
-    else { pararSom('menu'); pararSom('jogo'); contextoAudio.suspend(); }
+  if (musicaLigada) {
+    if (contextoAudio) contextoAudio.resume();
+    tocarSom(emGameplay ? 'jogo' : 'menu');
   } else {
-    const trilha = emGameplay ? trilhaJogo : trilhaMenu;
-    if (musicaLigada) trilha.play().catch(() => {});
-    else trilha.pause();
+    pararSom('menu'); pararSom('jogo');
+    if (contextoAudio) contextoAudio.suspend();
   }
   atualizarBotaoMusica();
 });
 
+// Os navegadores só liberam som depois de um gesto do usuário: no primeiro clique ou tecla, liberamos.
+function liberarSom() {
+  if (!musicaLigada) return;
+  if (contextoAudio) contextoAudio.resume();
+  if (!modoBuffer) tocarElemento(emGameplay ? 'jogo' : 'menu');
+}
+document.addEventListener('pointerdown', liberarSom, { once: true });
+document.addEventListener('keydown', liberarSom, { once: true });
+
 tocarSom('menu');
 
+// ---------- Menu ----------
 function voltarAoMenu() {
+  pausarJogo();
   emGameplay = false;
-  pararSom('jogo');
-  trilhaJogo.pause();
   tocarSom('menu');
   atualizarBotaoMusica();
   quadroJogo.hidden = true;
+  menuInicial.hidden = false;
   menuInicial.style.display = 'flex';
 }
 
@@ -95,8 +105,6 @@ document.getElementById('btn-jogar').addEventListener('click', () => {
   menuInicial.style.display = 'none';
   quadroJogo.hidden = false;
   emGameplay = true;
-  pararSom('menu');
-  trilhaMenu.pause();
   tocarSom('jogo');
   atualizarBotaoMusica();
   iniciarJogo();
