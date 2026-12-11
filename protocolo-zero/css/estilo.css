@@ -73,6 +73,15 @@ ul { text-align: left; }
   z-index: 1;
 }
 
+#btn-musica {
+  color: inherit;
+  background: transparent;
+  border: 1px solid currentColor;
+  padding: 0.35rem 0.6rem;
+  font: inherit;
+  cursor: pointer;
+}
+
 .menu-status span:first-child {
   color: #5ee08a;
 }

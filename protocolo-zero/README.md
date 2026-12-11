@@ -19,13 +19,14 @@ Abra o `index.html` no navegador. Não precisa instalar nada.
 - `tests/`: testes das cifras e dos mapas
 - `docs/`: GDD e resultados do teste com colegas
 - `assets/`: sons e imagens (anotar a licença de cada um aqui no README)
+- `tracks/`: trilhas musicais do jogo
 
 ## Situação
 - [x] Setor 1: Recepção (César)
 - [x] Setor 2: Laboratório (trilhos)
 - [x] Setor 3: Sala dos Servidores (Vigenère) e desafio final com duas cifras
 - [x] Estrelas, barra de upload, dicas e Manual de Campo
-- [ ] Tela inicial, sons e música
+- [x] Música de menu (`tracks/sinal-fantasma.wav`) e música de gameplay (`tracks/protocolo-em-movimento.wav`)
 - [ ] Sprites mais elaborados (hoje tudo é desenhado em código)
 - [ ] Teste com colegas e ajustes
 
