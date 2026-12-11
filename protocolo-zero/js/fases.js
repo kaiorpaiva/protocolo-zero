@@ -21,6 +21,8 @@ const SETORES = [
     interceptada: 'A SENHA DA PORTA E GIRASSOL ASS SOMBRA', chave: 7, senha: 'GIRASSOL', comando: 'DORMIR',
     descoberta: 'Setor 1 (César): deslocamento 7',
     manual: 'César: cada letra anda N casas no alfabeto. Para cifrar, ande N casas para a frente; para decifrar, N casas para trás. No disco, a letra de fora é a clara e a de dentro é a cifrada.',
+    licao: {"titulo": "Lição 1: Cifra de César", "texto": ["Você é a Maya. Invasores estão copiando dados do hospital e escondem tudo com cifras.", "Vocabulário: texto claro é a mensagem normal. Texto cifrado é a mensagem escondida. A chave é o segredo da regra.", "César: cada letra anda N casas no alfabeto, e N é a chave. Com chave 3: A vira D, B vira E, C vira F. Então CASA vira FDVD.", "Para decifrar, ande N casas para trás. Para cifrar, ande para a frente.", "Como jogar: ande com WASD ou setas e aperte E nos bilhetes amarelos e nos terminais. Cada erro ou dica sobe o upload dos invasores. Em 100%, o setor recomeça."]},
+    guia: {"porta": ["Gire o disco até a prévia virar uma frase em português.", "A senha é a palavra depois do E (antes da assinatura).", "Digite só a senha e envie."], "drone": ["Agora é você quem cifra: a letra de fora é a clara e a de dentro é a cifrada.", "Use a mesma chave que abriu a porta.", "Cifre cada letra do comando e digite o resultado."]},
     falas: {
       inicio: 'Os invasores trancaram a sala dos servidores. Vou procurar pistas e achar o terminal da porta.',
       porta: 'Porta aberta! Cuidado com o drone. O terminal dele fica no canto lá embaixo.',
@@ -49,6 +51,8 @@ const SETORES = [
     interceptada: 'A SENHA DA PORTA E ANDORINHA', chave: 3, senha: 'ANDORINHA', comando: 'DESLIGAR',
     descoberta: 'Setor 2 (Trilhos): 3 trilhos',
     manual: 'Transposição em trilhos: escreva o texto em zigue-zague sobre N linhas e leia linha por linha. Para decifrar, descubra N e remonte o zigue-zague. As letras não mudam, só a ordem.',
+    licao: {"titulo": "Lição 2: Transposição em trilhos", "texto": ["Aqui as letras não mudam. Só a ordem muda.", "Escreve-se o texto em zigue-zague sobre N linhas (trilhos) e lê-se linha por linha.", "Exemplo com 2 trilhos: CASAMENTO. A linha 1 fica com C S M N O e a linha 2 com A A E T. Juntando: CSMNOAAET.", "Para decifrar, descubra quantos trilhos foram usados e refaça o zigue-zague. Dá para testar 2, 3, 4..."]},
+    guia: {"porta": ["O desenho mostra a mensagem em zigue-zague com N trilhos.", "Mude os trilhos com + e − até a frase fazer sentido.", "Digite só a senha (a última palavra) e envie."], "drone": ["Agora é você quem cifra: o comando já está desenhado no zigue-zague.", "Use o mesmo número de trilhos da porta.", "Leia a linha 1, depois a 2, depois a 3, e junte tudo."]},
     falas: {
       inicio: 'Laboratório. Aqui o código parece outro tipo. Vou ler as anotações deles.',
       porta: 'Aberta! Anotei: 3 trilhos. Eles só embaralharam a ordem. Esse drone é mais rápido, cuidado.',
@@ -78,6 +82,8 @@ const SETORES = [
     interceptada: 'A SENHA DO COFRE E AURORA', chave: 'SOMBRA', senha: 'AURORA', comando: 'PAUSAR',
     descoberta: 'Setor 3 (Vigenère): chave SOMBRA',
     manual: 'Vigenère: cada letra do texto é deslocada pela letra da chave (A=0, B=1, C=2...). A chave se repete. Na grade: linha da chave + coluna da letra clara = letra cifrada. Para decifrar, ache a letra cifrada na linha da chave e leia a coluna.',
+    licao: {"titulo": "Lição 3: Cifra de Vigenère", "texto": ["Vigenère é como César, mas a chave é uma palavra. Cada letra da chave é um deslocamento diferente: A=0, B=1, C=2... S=18.", "Exemplo com chave ABC e texto CASA: C+0=C, A+1=B, S+2=U, e a chave recomeça: A+0=A. Resultado: CBUA.", "A chave se repete até o fim do texto. Para decifrar, ande para trás.", "A grade mostra tudo pronto: linha da chave + coluna da letra do texto = letra cifrada. Use o botão Passo a passo para ver letra por letra.", "No final você enfrenta duas cifras juntas. Lembre: o último passo deles é o primeiro que você desfaz."]},
+    guia: {"porta": ["Digite a chave no campo Chave (ela está nos logs).", "A prévia decifra a mensagem. Clique em ▶ no Passo a passo para ver como cada letra é decifrada.", "Digite só a senha (a última palavra) e envie."], "drone": ["Agora é você quem cifra: cada letra do comando é deslocada pela letra da chave.", "Clique em ▶ no Passo a passo e acompanhe a grade: linha da chave, coluna do texto.", "Junte as letras que forem aparecendo e digite o resultado."], "final": ["Os invasores cifraram duas vezes: primeiro Vigenère, depois trilhos (veja o desenho).", "Você volta pelo caminho inverso: comece pelo último passo deles.", "Use as suas anotações (abaixo) e digite a ordem que aparecer."]},
     falas: {
       inicio: 'Sala dos servidores. Esses logs devem mostrar a chave que eles usam.',
       porta: 'Entrei! A chave decifrou tudo, e cada letra usou um deslocamento diferente. Cuidado com os dois drones.',

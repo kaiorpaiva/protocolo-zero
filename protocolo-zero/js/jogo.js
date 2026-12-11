@@ -3,7 +3,7 @@ const c = $('tela').getContext('2d');
 const pos = (i, j) => ({ x: i * T + 20, y: j * T + 20 });
 
 const maya = { x: 0, y: 0, dir: 1, andando: false };
-const jogo = { n: 0, upload: 10, erros: 0, dicas: 0, dicaIdx: {}, aberto: null, fim: false, est: {}, notas: [], chaves: [], estrelas: [], cifrada: '' };
+const jogo = { pausado: true, n: 0, upload: 10, erros: 0, dicas: 0, dicaIdx: {}, aberto: null, fim: false, est: {}, notas: [], chaves: [], estrelas: [], cifrada: '' };
 let S, drones = [], objetos = [];
 const teclas = new Set();
 const obj = (id) => objetos.find((o) => o.id === id);
@@ -26,6 +26,7 @@ function carregarSetor(n) {
   if (S.final) objetos.push({ id: 'final', tipo: 'terminal', ...pos(...S.terminais.final), feito: false });
   falar(S.falas.inicio);
   atualizarHud();
+  abrirLicao();
 }
 
 function atualizarHud() {
@@ -75,10 +76,12 @@ function abrirTerminal(o) {
   const modo = o.id, final = modo === 'final';
   const cifrada = final ? S.final.cifrada : jogo.cifrada;
   $('titulo').textContent = { porta: 'Mensagem interceptada', drone: 'Controle do drone', final: 'Servidor central' }[modo];
+  $('guia').innerHTML = '';
+  (S.guia[modo] || []).forEach((t) => { const li = document.createElement('li'); li.textContent = t; $('guia').append(li); });
   $('texto').textContent = modo === 'porta' ? `${cifrada} — Digite a senha da porta.`
     : modo === 'drone' ? `Os drones só obedecem ordens cifradas com a chave dos invasores. Cifre: ${S.comando}`
     : `${cifrada} — Desfaça as duas camadas e digite a ordem de cancelamento.`;
-  montarFerramenta($('ferramenta'), jogo.est, { tipo: final ? 'final' : S.cifra, modo, cifrada, comando: S.comando, analise: S.analise });
+  montarFerramenta($('ferramenta'), jogo.est, { tipo: final ? 'final' : S.cifra, modo, cifrada, comando: S.comando, analise: S.analise, chaves: jogo.chaves });
   $('resposta').value = ''; $('retorno').textContent = '';
   $('painel').showModal(); $('resposta').focus();
 }
@@ -131,6 +134,17 @@ function concluirSetor() {
 $('t-botao').onclick = () => { $('transicao').close(); carregarSetor(jogo.n === SETORES.length - 1 ? 0 : jogo.n + 1); };
 $('transicao').addEventListener('cancel', (e) => e.preventDefault());
 
+function abrirLicao() {
+  jogo.aberto = 'licao'; teclas.clear();
+  $('l-titulo').textContent = S.licao.titulo;
+  $('l-texto').innerHTML = '';
+  S.licao.texto.forEach((t) => { const p = document.createElement('p'); p.textContent = t; $('l-texto').append(p); });
+  $('licao').showModal();
+}
+$('l-ok').onclick = () => $('licao').close();
+$('licao').addEventListener('close', () => { jogo.aberto = null; document.activeElement.blur(); });
+$('m-licao').onclick = () => { $('manual').close(); abrirLicao(); };
+
 function abrirManual() {
   if (jogo.aberto) return;
   jogo.aberto = 'manual'; teclas.clear();
@@ -148,7 +162,7 @@ $('m-fechar').onclick = () => $('manual').close();
 $('manual').addEventListener('close', () => { jogo.aberto = null; document.activeElement.blur(); });
 
 addEventListener('keydown', (e) => {
-  if (jogo.aberto) return;
+  if (jogo.aberto || jogo.pausado) return;
   const k = e.key.toLowerCase();
   if (k.startsWith('arrow')) e.preventDefault();
   if (k === 'e') { e.preventDefault(); interagir(); }
@@ -158,7 +172,7 @@ addEventListener('keydown', (e) => {
 addEventListener('keyup', (e) => teclas.delete(e.key.toLowerCase()));
 
 function atualizar(dt) {
-  if (jogo.aberto || jogo.fim) return;
+  if (jogo.aberto || jogo.fim || jogo.pausado) return;
   const eixo = (a, b, x, y) => (teclas.has(a) || teclas.has(b) ? 1 : 0) - (teclas.has(x) || teclas.has(y) ? 1 : 0);
   const dx = eixo('d', 'arrowright', 'a', 'arrowleft'), dy = eixo('s', 'arrowdown', 'w', 'arrowup');
   maya.andando = !!(dx || dy); if (dx) maya.dir = dx;
@@ -196,8 +210,10 @@ function quadro(ms) {
   if (o && !o.feito) { ret(c, maya.x - 24, maya.y - 56, 48, 20, '#fff', 6); c.fillStyle = '#111'; c.font = 'bold 13px monospace'; c.fillText('E ▸', maya.x - 12, maya.y - 41); }
   requestAnimationFrame(quadro);
 }
+let rodando = false;
 function iniciarJogo() {
   carregarSetor(0);
-  antes = 0;
-  requestAnimationFrame(quadro);
+  jogo.pausado = false;
+  if (!rodando) { rodando = true; antes = 0; requestAnimationFrame(quadro); } // um único laço de desenho
 }
+function pausarJogo() { jogo.pausado = true; teclas.clear(); }
